@@ -17,9 +17,14 @@ package org.falpi.ags.net
         private static const SCRIPT:String = "function(){" +
             "if(window.__vtFetch){return true;}" +
             "var controllers={};" +
-            "function target(cb){var list=document.querySelectorAll('embed,object');" +
+            "var missing={};" +
+            // Ruffle replaces the embed and object elements with its own
+            "function target(cb){var list=document.querySelectorAll('embed,object,ruffle-embed,ruffle-object,ruffle-player');" +
             "for(var i=0;i<list.length;i++){try{if(typeof list[i][cb]==='function'){return list[i];}}catch(e){}}return null;}" +
-            "function answer(cb,id,status,data,error){var element=target(cb);if(element){element[cb](id,status,data,error);}}" +
+            // without the element of the SWF the answer is lost and the layer waits forever: reported once per SWF
+            "function answer(cb,id,status,data,error){var element=target(cb);if(element){element[cb](id,status,data,error);}" +
+            "else if(!missing[cb]){missing[cb]=true;" +
+            "console.error('JavaScriptTransport: no element of the page has the callback '+cb+' of the SWF, its answers are lost');}}" +
             "window.__vtFetch=function(cb,id,url){" +
             // the requests of every SWF of the page share the script: keyed by callback (one per SWF) and id
             "var key=cb+'#'+id;" +
